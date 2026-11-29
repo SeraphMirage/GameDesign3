@@ -19,14 +19,12 @@ public class TempRepairBehaviour : MonoBehaviour
 
     void Start()
     {
-        // Check whether the temperature
-        // system was previously repaired.
         isRepaired =
             ShipRepairState.IsFixed(repairId);
 
-        if (isRepaired)
+        if (isRepaired && temperatureSystem != null)
         {
-            RestorePreviousRepair();
+            temperatureSystem.RestoreSavedRepair();
         }
     }
 
@@ -53,20 +51,22 @@ public class TempRepairBehaviour : MonoBehaviour
     {
         isRepairing = true;
 
-        // Use the existing temperature
-        // control repair system.
         temperatureSystem.RepairSystem();
 
-        // Wait until the repair finishes.
-        yield return new WaitForSeconds(
-            Mathf.Max(0f, temperatureSystem.repairDelay)
-            + 0.05f
+        // Wait for the temperature controller
+        // to finish its existing repair routine.
+        yield return new WaitUntil(
+            () => !temperatureSystem.IsRepairing()
         );
 
-        isRepaired = true;
         isRepairing = false;
 
-        // Save the completed repair.
+        // Only save if the repair succeeded.
+        if (!temperatureSystem.IsRepaired())
+            yield break;
+
+        isRepaired = true;
+
         ShipRepairState.SetFixed(
             repairId,
             true
@@ -78,21 +78,31 @@ public class TempRepairBehaviour : MonoBehaviour
     }
 
     // ------------------------------------
-    // RESTORE SAVED REPAIR
+    // MONSTER SABOTAGE
     // ------------------------------------
 
-    void RestorePreviousRepair()
+    public void BreakTemperature()
     {
-        if (temperatureSystem == null)
-            return;
+        // Cancel any ongoing repair process.
+        StopAllCoroutines();
 
-        // Reactivate the existing system's
-        // repair behavior after scene loading.
-        temperatureSystem.RepairSystem();
+        isRepairing = false;
+        isRepaired = false;
+
+        // Reset the temperature controller.
+        if (temperatureSystem != null)
+        {
+            temperatureSystem.BreakSystem();
+        }
+
+        // Save the broken condition.
+        ShipRepairState.SetFixed(
+            repairId,
+            false
+        );
 
         Debug.Log(
-            "Restoring saved temperature repair: " +
-            repairId
+            "Monster sabotaged temperature system!"
         );
     }
 }

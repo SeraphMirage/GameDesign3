@@ -14,12 +14,24 @@ public class WireRepairBehaviour : MonoBehaviour
     private bool isRepaired = false;
     private bool isRepairing = false;
 
+    private Vector3 brokenPosition;
+    private Quaternion brokenRotation;
+
+    // ------------------------------------
+    // START
+    // ------------------------------------
+
+    void Awake()
+    {
+        // Save the original disconnected position.
+        brokenPosition = transform.position;
+        brokenRotation = transform.rotation;
+    }
+
     void Start()
     {
-        // Check previous repair state.
         isRepaired = ShipRepairState.IsFixed(repairId);
 
-        // Restore the repaired position.
         if (isRepaired && repairedPosition != null)
         {
             transform.SetPositionAndRotation(
@@ -28,6 +40,10 @@ public class WireRepairBehaviour : MonoBehaviour
             );
         }
     }
+
+    // ------------------------------------
+    // REPAIR WIRE
+    // ------------------------------------
 
     public void RepairWire()
     {
@@ -43,17 +59,11 @@ public class WireRepairBehaviour : MonoBehaviour
     {
         isRepairing = true;
 
-        Vector3 startPosition =
-            transform.position;
+        Vector3 startPosition = transform.position;
+        Quaternion startRotation = transform.rotation;
 
-        Quaternion startRotation =
-            transform.rotation;
-
-        Vector3 targetPosition =
-            repairedPosition.position;
-
-        Quaternion targetRotation =
-            repairedPosition.rotation;
+        Vector3 targetPosition = repairedPosition.position;
+        Quaternion targetRotation = repairedPosition.rotation;
 
         float progress = 0f;
 
@@ -86,7 +96,31 @@ public class WireRepairBehaviour : MonoBehaviour
         isRepaired = true;
         isRepairing = false;
 
-        // Remember this wire was repaired.
         ShipRepairState.SetFixed(repairId, true);
+    }
+
+    // ------------------------------------
+    // MONSTER SABOTAGE
+    // ------------------------------------
+
+    public void BreakWire()
+    {
+        StopAllCoroutines();
+
+        isRepairing = false;
+        isRepaired = false;
+
+        // Return the wire to its broken position.
+        transform.SetPositionAndRotation(
+            brokenPosition,
+            brokenRotation
+        );
+
+        // Save the wire as broken.
+        ShipRepairState.SetFixed(repairId, false);
+
+        Debug.Log(
+            "Monster broke wire: " + repairId
+        );
     }
 }

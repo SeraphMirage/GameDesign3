@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 6199537523024930268}
   - component: {fileID: 5379769617015609163}
   - component: {fileID: 9214055211451164415}
+  - component: {fileID: 3280394972835863706}
+  - component: {fileID: 2945632859016204409}
   m_Layer: 0
   m_Name: Monster
   m_TagString: Untagged
@@ -141,20 +143,24 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 0}
   - spawnPoint: {fileID: 0}
     patrolPoints:
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
   sightDistance: 10
-  fieldOfView: 36
+  fieldOfView: 25
   eyeHeight: 1
   navMeshSearchRadius: 2
   searchSpeed: 2.5
   searchDuration: 4
   searchRadius: 5
-  leaveDeckAfterSearchChance: 0.75
+  leaveDeckAfterSearchChance: 0.8
 --- !u!195 &5379769617015609163
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -190,3 +196,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterKillBehaviour
   instantKill: 1
+--- !u!114 &3280394972835863706
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3345141836556766467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e17ce92fd99348429e383bf45255714, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterKillBehaviour
+  instantKill: 1
+--- !u!114 &2945632859016204409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3345141836556766467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98b99f3f71479134b99959fcfe826446, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterSabotageBehaviour
+  sabotageDistance: 2
+  sabotageCooldown: 60
+  initialDelay: 15
+  sabotageOnlyWhilePatrolling: 1

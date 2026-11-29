@@ -143,9 +143,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6692261469848049887}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.70710576, y: -0, z: -0, w: 0.70710784}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 141.43, y: 2.48, z: -71.971}
-  m_LocalScale: {x: 1.011827, y: 0.08892542, z: 1.011827}
+  m_LocalScale: {x: 1, y: 0.15511021, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3076311677250779819}
@@ -3061,7 +3061,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 43
+  m_VersionIndex: 49
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []

@@ -763,4 +763,21 @@ public class MonsterBehaviour : MonoBehaviour
                 .UnregisterMonster(thisDeck, this);
         }
     }
+
+
+    // ------------------------------------
+    // SABOTAGE STATUS
+    // ------------------------------------
+
+    public bool IsMonsterPresent()
+    {
+        return monsterActive;
+    }
+
+    public bool IsPatrolling()
+    {
+        return monsterActive &&
+            currentState == MonsterState.Patrol;
+    }
+
 }
