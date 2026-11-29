@@ -198,4 +198,18 @@ public class ComputerRepairBehaviour : MonoBehaviour
         rebootProgress.gameObject.SetActive(false);
         rebootProgress.value = 100f;
     }
+    public void BreakComputer()
+    {
+        StopAllCoroutines();
+
+        isRepaired = false;
+        isRebooting = false;
+        repairStep = 0;
+
+        ShipRepairState.SetFixed(repairId, false);
+
+        ShowBrokenComputer();
+
+        Debug.Log("Monster damaged the computer!");
+    }
 }
