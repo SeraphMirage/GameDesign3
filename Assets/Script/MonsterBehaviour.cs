@@ -55,6 +55,13 @@ public class MonsterBehaviour : MonoBehaviour
 
     private NavMeshAgent agent;
 
+    [Header("Animation")]
+    public Animator monsterAnimator;
+
+    public float walkAnimationSpeed = 1f;
+    public float chaseAnimationSpeed = 2f;
+    public float searchAnimationSpeed = 1.3f;
+
     private Transform[] patrolPoints;
     private int currentPatrolPoint;
     private float waitTimer;
@@ -83,6 +90,11 @@ public class MonsterBehaviour : MonoBehaviour
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+
+        if (monsterAnimator == null)
+        {
+            monsterAnimator = GetComponentInChildren<Animator>(true);
+        }
     }
 
     // ------------------------------------
@@ -171,6 +183,61 @@ public class MonsterBehaviour : MonoBehaviour
             case MonsterState.Search:
                 SearchForPlayer();
                 break;
+        }
+    }
+
+    // ------------------------------------
+    // ANIMATION SYSTEM
+    // ------------------------------------
+
+    void UpdateAnimations()
+    {
+        if (monsterAnimator == null) return;
+
+        bool isMoving =
+            monsterActive &&
+            agent.enabled &&
+            agent.isOnNavMesh &&
+            agent.velocity.sqrMagnitude > 0.01f;
+
+        monsterAnimator.SetBool("IsMoving", isMoving);
+
+        float animationSpeed = walkAnimationSpeed;
+
+        switch (currentState)
+        {
+            case MonsterState.Patrol:
+                animationSpeed = walkAnimationSpeed;
+                break;
+
+            case MonsterState.Chase:
+                animationSpeed = chaseAnimationSpeed;
+                break;
+
+            case MonsterState.Search:
+                animationSpeed = searchAnimationSpeed;
+                break;
+        }
+
+        monsterAnimator.SetFloat("MoveSpeed", animationSpeed);
+    }
+
+    public void PlayAttackAnimation()
+    {
+        if (monsterAnimator == null) return;
+
+        monsterAnimator.ResetTrigger("Attack1");
+        monsterAnimator.ResetTrigger("Attack2");
+
+        int attackChoice = Random.Range(0, 2);
+
+        if (attackChoice == 0)
+        {
+            monsterAnimator.SetTrigger("Attack1");
+        }
+        else
+        {
+            monsterAnimator.SetTrigger("Attack2");
         }
     }
 
