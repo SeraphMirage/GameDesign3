@@ -1,56 +1,46 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class ShipRepairState
 {
-    private const string Prefix = "ShipRepair_";
+    private static Dictionary<string, bool> repairStates =
+        new Dictionary<string, bool>();
 
-    // ------------------------------------
-    // CHECK REPAIR STATUS
-    // ------------------------------------
+    // Reset when entering Play Mode
+    [RuntimeInitializeOnLoadMethod(
+        RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Initialize()
+    {
+        repairStates.Clear();
+    }
 
     public static bool IsFixed(string repairId)
     {
         if (string.IsNullOrEmpty(repairId))
             return false;
 
-        return PlayerPrefs.GetInt(
-            Prefix + repairId, 0
-        ) == 1;
+        return repairStates.TryGetValue(
+            repairId, out bool isFixed) && isFixed;
     }
 
-    // ------------------------------------
-    // SAVE REPAIR STATUS
-    // ------------------------------------
-
     public static void SetFixed(
-        string repairId,
-        bool fixedStatus)
+        string repairId, bool fixedStatus)
     {
         if (string.IsNullOrEmpty(repairId))
         {
             Debug.LogWarning(
-                "A repair object has no Repair ID!"
-            );
+                "A repair object has no Repair ID!");
             return;
         }
 
-        PlayerPrefs.SetInt(
-            Prefix + repairId,
-            fixedStatus ? 1 : 0
-        );
-
-        PlayerPrefs.Save();
+        repairStates[repairId] = fixedStatus;
 
         Debug.Log(
             repairId + " is now " +
             (fixedStatus ? "FIXED" : "BROKEN")
         );
     }
-
-    // ------------------------------------
-    // COUNT BROKEN SYSTEMS
-    // ------------------------------------
 
     public static int CountBroken(string[] repairIds)
     {
@@ -71,16 +61,16 @@ public static class ShipRepairState
         return brokenCount;
     }
 
-    // ------------------------------------
-    // RESET ONE REPAIR FOR TESTING
-    // ------------------------------------
-
     public static void ResetRepair(string repairId)
     {
         if (string.IsNullOrEmpty(repairId))
             return;
 
-        PlayerPrefs.DeleteKey(Prefix + repairId);
-        PlayerPrefs.Save();
+        repairStates.Remove(repairId);
+    }
+
+    public static void ResetAllRepairs()
+    {
+        repairStates.Clear();
     }
 }
