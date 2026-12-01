@@ -11,15 +11,14 @@ public class WireRepairBehaviour : MonoBehaviour
     public Transform repairedPosition;
     public float repairSpeed = 3f;
 
+    [Header("Audio")]
+    public AudioSource wireConnectionSound;
+
     private bool isRepaired = false;
     private bool isRepairing = false;
 
     private Vector3 brokenPosition;
     private Quaternion brokenRotation;
-
-    // ------------------------------------
-    // START
-    // ------------------------------------
 
     void Awake()
     {
@@ -40,10 +39,6 @@ public class WireRepairBehaviour : MonoBehaviour
             );
         }
     }
-
-    // ------------------------------------
-    // REPAIR WIRE
-    // ------------------------------------
 
     public void RepairWire()
     {
@@ -89,9 +84,15 @@ public class WireRepairBehaviour : MonoBehaviour
         }
 
         transform.SetPositionAndRotation(
-            targetPosition,
-            targetRotation
-        );
+     targetPosition,
+     targetRotation
+ );
+
+        // Play the connection sound.
+        if (wireConnectionSound != null)
+        {
+            wireConnectionSound.Play();
+        }
 
         isRepaired = true;
         isRepairing = false;
@@ -99,28 +100,4 @@ public class WireRepairBehaviour : MonoBehaviour
         ShipRepairState.SetFixed(repairId, true);
     }
 
-    // ------------------------------------
-    // MONSTER SABOTAGE
-    // ------------------------------------
-
-    public void BreakWire()
-    {
-        StopAllCoroutines();
-
-        isRepairing = false;
-        isRepaired = false;
-
-        // Return the wire to its broken position.
-        transform.SetPositionAndRotation(
-            brokenPosition,
-            brokenRotation
-        );
-
-        // Save the wire as broken.
-        ShipRepairState.SetFixed(repairId, false);
-
-        Debug.Log(
-            "Monster broke wire: " + repairId
-        );
-    }
 }

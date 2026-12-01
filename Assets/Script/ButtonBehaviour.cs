@@ -1,4 +1,4 @@
-
+using System.Collections;
 using UnityEngine;
 
 public class ButtonBehaviour : MonoBehaviour
@@ -15,8 +15,14 @@ public class ButtonBehaviour : MonoBehaviour
     public ScreedOffBehaviour[] screenZones;
     public GameObject[] objectsToActivate;
 
+    [Header("Audio")]
+    public AudioSource powerOnSound;
+    public float powerOnDelay = 0.5f;
+
     private Renderer objectRenderer;
     private bool isFixed;
+
+    private bool isRestoring = false;
 
     void Start()
     {
@@ -34,8 +40,24 @@ public class ButtonBehaviour : MonoBehaviour
 
     public void PressButton()
     {
-        if (isFixed)
+        if (isFixed || isRestoring)
             return;
+
+        StartCoroutine(RestorePowerRoutine());
+    }
+
+    private IEnumerator RestorePowerRoutine()
+    {
+        isRestoring = true;
+
+        // Play the power-on sound.
+        if (powerOnSound != null)
+        {
+            powerOnSound.Play();
+        }
+
+        // Wait before restoring power.
+        yield return new WaitForSeconds(powerOnDelay);
 
         isFixed = true;
 
@@ -43,6 +65,8 @@ public class ButtonBehaviour : MonoBehaviour
         RestoreSystems();
 
         ShipRepairState.SetFixed(repairId, true);
+
+        isRestoring = false;
     }
 
     void UpdateAppearance()

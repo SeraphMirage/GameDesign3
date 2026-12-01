@@ -12,6 +12,10 @@ public class CWRotationBevahiour : MonoBehaviour
     public float duration = 1.5f;
     public Vector3 rotationAxis = Vector3.up;
 
+    [Header("Audio")]
+    public AudioSource valveSound;
+    public float rotationDelay = 0.3f;
+
     private bool isRotating = false;
     private bool isClosed = false;
 
@@ -47,6 +51,15 @@ public class CWRotationBevahiour : MonoBehaviour
     {
         isRotating = true;
 
+        // Play the valve sound.
+        if (valveSound != null)
+        {
+            valveSound.Play();
+        }
+
+        // Wait before rotating.
+        yield return new WaitForSeconds(rotationDelay);
+
         Quaternion startRotation =
             transform.localRotation;
 
@@ -71,6 +84,14 @@ public class CWRotationBevahiour : MonoBehaviour
 
             yield return null;
         }
+
+        transform.localRotation = endRotation;
+
+        isRotating = false;
+        isClosed = true;
+
+        // Register the completed repair.
+        ShipRepairState.SetFixed(repairId, true);
 
         transform.localRotation = endRotation;
 
