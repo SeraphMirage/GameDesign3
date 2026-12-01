@@ -81,26 +81,4 @@ public class ButtonBehaviour : MonoBehaviour
         }
     }
 
-    // ------------------------------------
-    // MONSTER SABOTAGE
-    // ------------------------------------
-
-    public void BreakPower()
-    {
-        isFixed = false;
-
-        // Save the power system as broken.
-        ShipRepairState.SetFixed(
-            repairId,
-            false
-        );
-
-        // Change the button back to red.
-        UpdateAppearance();
-
-        Debug.Log(
-            "Monster damaged the power box!"
-        );
-    }
-
 }

@@ -40,10 +40,6 @@ public class ComputerRepairBehaviour : MonoBehaviour
         }
     }
 
-    // ------------------------------------
-    // BROKEN COMPUTER
-    // ------------------------------------
-
     void ShowBrokenComputer()
     {
         repairStep = 0;
@@ -65,10 +61,6 @@ public class ComputerRepairBehaviour : MonoBehaviour
         rebootProgress.gameObject.SetActive(false);
         rebootProgress.value = 0f;
     }
-
-    // ------------------------------------
-    // DIAGNOSTICS
-    // ------------------------------------
 
     public void RunDiagnostics()
     {
@@ -92,10 +84,6 @@ public class ComputerRepairBehaviour : MonoBehaviour
         restartButton.interactable = true;
     }
 
-    // ------------------------------------
-    // RESTART CORE
-    // ------------------------------------
-
     public void RestartCore()
     {
         if (repairStep != 1 ||
@@ -116,10 +104,6 @@ public class ComputerRepairBehaviour : MonoBehaviour
         databaseButton.interactable = true;
     }
 
-    // ------------------------------------
-    // RESTORE DATABASE
-    // ------------------------------------
-
     public void RestoreDatabase()
     {
         if (repairStep != 2 ||
@@ -133,10 +117,6 @@ public class ComputerRepairBehaviour : MonoBehaviour
 
         StartCoroutine(RebootComputer());
     }
-
-    // ------------------------------------
-    // REBOOT
-    // ------------------------------------
 
     private IEnumerator RebootComputer()
     {
@@ -174,10 +154,6 @@ public class ComputerRepairBehaviour : MonoBehaviour
         ShowRepairedComputer();
     }
 
-    // ------------------------------------
-    // REPAIRED COMPUTER
-    // ------------------------------------
-
     void ShowRepairedComputer()
     {
         isRepaired = true;
@@ -197,19 +173,5 @@ public class ComputerRepairBehaviour : MonoBehaviour
 
         rebootProgress.gameObject.SetActive(false);
         rebootProgress.value = 100f;
-    }
-    public void BreakComputer()
-    {
-        StopAllCoroutines();
-
-        isRepaired = false;
-        isRebooting = false;
-        repairStep = 0;
-
-        ShipRepairState.SetFixed(repairId, false);
-
-        ShowBrokenComputer();
-
-        Debug.Log("Monster damaged the computer!");
     }
 }

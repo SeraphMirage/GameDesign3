@@ -76,6 +76,24 @@ public class ButtonPushBehaviour : MonoBehaviour
                 wire.RepairWire();
                 return;
             }
+
+            //FUEL BARREL
+            FuelBarrelBehaviour barrel = hit.collider.GetComponentInParent<FuelBarrelBehaviour>();
+
+            if (barrel != null)
+            {
+                barrel.TryUseBarrel();
+                return;
+            }
+            //WIN 
+            WinBehaviour steeringWheel = hit.collider.GetComponentInParent<WinBehaviour>();
+
+            if (steeringWheel != null)
+            {
+                steeringWheel.TryWin();
+                return;
+            }
+
         }
     }
 }

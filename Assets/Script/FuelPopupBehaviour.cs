@@ -171,16 +171,13 @@ public class FuelPopupBehaviour : MonoBehaviour
             return;
         }
 
-        float fuel =
-            mainTank.GetCurrentFuel();
-
-        float percentage =
-            mainTank.GetFuelPercentage();
+        float fuel = mainTank.GetCurrentFuel();
+        float percentage = mainTank.GetFuelPercentage();
 
         string text =
             "<b>MAIN FUEL TANK</b>\n\n" +
-            "Fuel Remaining: " +
-            Mathf.CeilToInt(percentage) +
+            "Fuel Level: " +
+            Mathf.FloorToInt(percentage) +
             "%\n" +
             "Fuel Amount: " +
             fuel.ToString("F1") +
@@ -188,27 +185,23 @@ public class FuelPopupBehaviour : MonoBehaviour
             mainTank.maxFuel.ToString("F1") +
             "\n\n";
 
-        if (mainTank.IsLeaking())
+        if (!mainTank.NeedsRefill())
         {
             text +=
-                "<color=red>WARNING: FUEL LEAK!</color>\n" +
-                "Refill required!";
+                "<color=green>TANK FULL</color>\n" +
+                "Fuel system operational.";
         }
         else if (percentage <= 25f)
         {
             text +=
                 "<color=yellow>LOW FUEL!</color>\n" +
-                "Find a fuel barrel.";
-        }
-        else if (!mainTank.NeedsRefill())
-        {
-            text +=
-                "<color=green>TANK FULL</color>";
+                "Locate fuel barrels.";
         }
         else
         {
             text +=
-                "<color=green>FUEL SYSTEM ACTIVE</color>";
+                "<color=yellow>REFILL REQUIRED</color>\n" +
+                "Locate remaining fuel barrels.";
         }
 
         ShowPopup(text);
@@ -218,60 +211,44 @@ public class FuelPopupBehaviour : MonoBehaviour
     // BARREL INFO
     // ------------------------------------
 
-    void ShowBarrelInfo(
-        FuelBarrelBehaviour barrel)
+    void ShowBarrelInfo(FuelBarrelBehaviour barrel)
     {
         string text =
-            "<b>FUEL BARREL</b>\n";
+            "<b>FUEL BARREL</b>\n\n";
 
         if (barrel.HasFuel())
         {
             text +=
-                "<color=green>FUEL AVAILABLE</color>\n" +
-                "One fuel charge ready.\n";
+                "<color=#83B99C>FUEL AVAILABLE</color>\n" +
+                "Fuel Amount: " +
+                barrel.fuelPerUse.ToString("F0") +
+                " units.\n\n";
 
             if (mainTank != null &&
                 !mainTank.NeedsRefill())
             {
                 text +=
-                    "<color=yellow>MAIN TANK FULL</color>";
+                    "<color=#D6C69A>MAIN TANK FULL</color>";
             }
             else
             {
                 text +=
-                    "<color=yellow>LEFT CLICK</color> " +
+                    "<color=#D6C69A>LEFT CLICK</color> " +
                     "to transfer fuel.";
             }
         }
         else
         {
-            float remaining =
-                barrel.GetTimeUntilRefill();
-
-            int totalSeconds =
-                Mathf.CeilToInt(remaining);
-
-            int minutes =
-                totalSeconds / 60;
-
-            int seconds =
-                totalSeconds % 60;
-
             text +=
-                "<color=red>BARREL EMPTY</color>\n\n" +
-                "Refill available in:\n" +
-                "<color=yellow>" +
-                minutes.ToString("00") +
-                ":" +
-                seconds.ToString("00") +
-                "</color>";
+                "<color=#C76B65>BARREL EMPTY</color>\n\n" +
+                "Fuel already transferred.";
         }
 
         if (mainTank != null)
         {
             text +=
-                "\nMain Tank Fuel: " +
-                Mathf.CeilToInt(
+                "\n\nMain Tank Fuel: " +
+                Mathf.FloorToInt(
                     mainTank.GetFuelPercentage()
                 ) +
                 "%";
