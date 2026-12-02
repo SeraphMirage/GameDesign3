@@ -15,6 +15,8 @@ public class CWRotationBevahiour : MonoBehaviour
     public AudioSource valveSound;
     public float rotationDelay = 0.3f;
 
+    public AudioSource pipeHissingSound;
+
     private bool isRotating = false;
     private bool isClosed = false;
     private Quaternion closedRotation;
@@ -84,5 +86,10 @@ public class CWRotationBevahiour : MonoBehaviour
         ShipRepairState.SetFixed(repairId, true);
 
         Debug.Log("Repair fixed: " + repairId);
+
+        if (pipeHissingSound != null)
+        {
+            pipeHissingSound.Stop();
+        }
     }
 }

@@ -10,6 +10,9 @@ public class WireRepairBehaviour : MonoBehaviour
     public Transform repairedPosition;
     public float repairSpeed = 3f;
 
+    [Header("Audio")]
+    public AudioSource wireConnectionSound;
+
     private bool isRepaired = false;
     private bool isRepairing = false;
 
@@ -71,6 +74,11 @@ public class WireRepairBehaviour : MonoBehaviour
             targetPosition,
             targetRotation
         );
+
+        if (wireConnectionSound != null)
+        {
+            wireConnectionSound.Play();
+        }
 
         isRepaired = true;
         isRepairing = false;

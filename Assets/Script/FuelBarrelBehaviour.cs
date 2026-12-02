@@ -17,6 +17,9 @@ public class FuelBarrelBehaviour : MonoBehaviour
     public GameObject fullIndicator;
     public GameObject emptyIndicator;
 
+    [Header("Audio")]
+    public AudioSource fuelTransferSound;
+
     private bool hasFuel = true;
 
     void Start()
@@ -47,6 +50,12 @@ public class FuelBarrelBehaviour : MonoBehaviour
 
         if (amountAdded <= 0f)
             return;
+
+        // Play fuel transfer sound
+        if (fuelTransferSound != null)
+        {
+            fuelTransferSound.Play();
+        }
 
         hasFuel = false;
 

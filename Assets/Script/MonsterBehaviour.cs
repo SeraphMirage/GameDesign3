@@ -62,6 +62,17 @@ public class MonsterBehaviour : MonoBehaviour
     public float chaseAnimationSpeed = 2f;
     public float searchAnimationSpeed = 1.3f;
 
+    [Header("Audio")]
+    public AudioSource slitherSound;
+
+    [Header("Attack Animation")]
+    public float attackRange = 2f;
+    public float attackCooldown = 2f;
+    public float attackDuration = 1f;
+    private float nextAttackTime;
+    private float attackEndTime;
+    private bool isAttacking;
+
     private Transform[] patrolPoints;
     private int currentPatrolPoint;
     private float waitTimer;
@@ -132,6 +143,17 @@ public class MonsterBehaviour : MonoBehaviour
         if (!agent.isOnNavMesh)
             return;
 
+        if (isAttacking)
+        {
+            if (Time.time < attackEndTime)
+            {
+                UpdateAnimations();
+                return;
+            }
+            isAttacking = false;
+            agent.isStopped = false;
+        }
+
         if (player == null)
             FindPlayer();
 
@@ -184,6 +206,8 @@ public class MonsterBehaviour : MonoBehaviour
                 SearchForPlayer();
                 break;
         }
+
+        UpdateAnimations();
     }
 
     // ------------------------------------
@@ -195,7 +219,7 @@ public class MonsterBehaviour : MonoBehaviour
         if (monsterAnimator == null) return;
 
         bool isMoving =
-            monsterActive &&
+            monsterActive && !isAttacking &&
             agent.enabled &&
             agent.isOnNavMesh &&
             agent.velocity.sqrMagnitude > 0.01f;
@@ -225,6 +249,8 @@ public class MonsterBehaviour : MonoBehaviour
     public void PlayAttackAnimation()
     {
         if (monsterAnimator == null) return;
+
+        Debug.Log("Attack animation requested!");
 
         monsterAnimator.ResetTrigger("Attack1");
         monsterAnimator.ResetTrigger("Attack2");
@@ -410,6 +436,26 @@ public class MonsterBehaviour : MonoBehaviour
     {
         monsterActive = active;
 
+        if (slitherSound != null)
+        {
+            if (active && !slitherSound.isPlaying)
+                slitherSound.Play();
+            else if (!active)
+                slitherSound.Stop();
+        }
+
+        if (!active)
+        {
+            isAttacking = false;
+            nextAttackTime = 0f;
+            if (monsterAnimator != null)
+            {
+                monsterAnimator.ResetTrigger("Attack1");
+                monsterAnimator.ResetTrigger("Attack2");
+                monsterAnimator.SetBool("IsMoving", false);
+            }
+        }
+
         if (agent != null &&
             agent.enabled &&
             agent.isOnNavMesh)
@@ -543,6 +589,18 @@ public class MonsterBehaviour : MonoBehaviour
         if (player == null ||
             !agent.isOnNavMesh)
             return;
+
+        if (canSeePlayer && monsterAnimator != null &&
+            Vector3.Distance(transform.position, player.position) <= attackRange &&
+            Time.time >= nextAttackTime)
+        {
+            isAttacking = true;
+            attackEndTime = Time.time + Mathf.Max(0.01f, attackDuration);
+            nextAttackTime = attackEndTime + Mathf.Max(0f, attackCooldown);
+            agent.isStopped = true;
+            PlayAttackAnimation();
+            return;
+        }
 
         agent.speed = chaseSpeed;
         agent.isStopped = false;
@@ -753,11 +811,10 @@ public class MonsterBehaviour : MonoBehaviour
         if (angleToPlayer > fieldOfView / 2f)
             return;
 
-        if (Physics.Raycast(
-            eyePosition,
-            directionToPlayer.normalized,
-            out RaycastHit hit,
-            distanceToPlayer))
+        if (Physics.Raycast( eyePosition,
+         directionToPlayer.normalized, out RaycastHit hit,
+         distanceToPlayer,Physics.DefaultRaycastLayers,
+         QueryTriggerInteraction.Ignore))
         {
             if (hit.transform.CompareTag("Player") ||
                 hit.transform.root.CompareTag("Player"))

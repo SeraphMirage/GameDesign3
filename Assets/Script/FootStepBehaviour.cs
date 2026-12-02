@@ -5,50 +5,34 @@ public class FootStepBehaviour : MonoBehaviour
     public Rigidbody playerRigidbody;
     public AudioSource footstepSource;
 
-    public AudioClip[] footstepSounds;
-
-    public float stepInterval = 0.45f;
-    public float minimumSpeed = 0.2f;
-    public float minPitch = 0.9f;
-    public float maxPitch = 1.1f;
-
-    private float stepTimer;
+    public float minimumSpeed = 0.5f;
 
     private void Update()
     {
         if (playerRigidbody == null ||
-            footstepSource == null ||
-            footstepSounds.Length == 0)
+            footstepSource == null)
             return;
 
         Vector3 velocity = playerRigidbody.linearVelocity;
         velocity.y = 0f;
 
-        if (velocity.magnitude > minimumSpeed)
-        {
-            stepTimer -= Time.deltaTime;
+        bool hasMovementInput =
+            Mathf.Abs(Input.GetAxisRaw("Horizontal")) > 0.1f ||
+            Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f;
 
-            if (stepTimer <= 0f)
-            {
-                PlayFootstep();
-                stepTimer = stepInterval;
-            }
+        bool isMoving =
+            hasMovementInput &&
+            velocity.magnitude > minimumSpeed;
+
+        if (isMoving)
+        {
+            if (!footstepSource.isPlaying)
+                footstepSource.Play();
         }
         else
         {
-            stepTimer = 0f;
+            if (footstepSource.isPlaying)
+                footstepSource.Stop();
         }
-    }
-
-    private void PlayFootstep()
-    {
-        int randomIndex = Random.Range(
-            0, footstepSounds.Length);
-
-        footstepSource.pitch = Random.Range(
-            minPitch, maxPitch);
-
-        footstepSource.PlayOneShot(
-            footstepSounds[randomIndex]);
     }
 }
