@@ -6134,7 +6134,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e17ce92fd99348429e383bf45255714, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterKillBehaviour
-  instantKill: 0
+  instantKill: 1
 --- !u!114 &421424658
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26417,6 +26417,7 @@ MonoBehaviour:
   - {fileID: 1825430274}
   - {fileID: 108231953}
   powerOnSound: {fileID: 965082419}
+  powerOnDelay: 0.5
 --- !u!1 &1920015120
 GameObject:
   m_ObjectHideFlags: 0
