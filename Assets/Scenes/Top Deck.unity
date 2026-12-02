@@ -32560,7 +32560,7 @@ RectTransform:
   m_GameObject: {fileID: 644397637}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1438991260}
@@ -35712,7 +35712,7 @@ MonoBehaviour:
   walkAnimationSpeed: 1
   chaseAnimationSpeed: 2
   searchAnimationSpeed: 1.3
-  slitherSound: {fileID: 0}
+  slitherSound: {fileID: 2037902274}
   attackRange: 2
   attackCooldown: 2
   attackDuration: 1
@@ -73819,8 +73819,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -82897,12 +82897,29 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01de7d9d9fb80154d9b9f5eac6a57abc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 715604561}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01de7d9d9fb80154d9b9f5eac6a57abc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1542958342}
   m_SourcePrefab: {fileID: 100100000, guid: 01de7d9d9fb80154d9b9f5eac6a57abc, type: 3}
 --- !u!4 &1542958341 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 01de7d9d9fb80154d9b9f5eac6a57abc, type: 3}
   m_PrefabInstance: {fileID: 1542958340}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1542958342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715604560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0750f15ca844ca4e971917d9db278dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterAudioBehaviour
+  jawSnapSound: {fileID: 1569217746}
+  swipeSound: {fileID: 0}
 --- !u!1 &1548318224
 GameObject:
   m_ObjectHideFlags: 0
@@ -83157,7 +83174,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: d8cddc3f64877dc4a97d938aae6c888f, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.5
+  m_Volume: 0.4
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -83964,7 +83981,7 @@ RectTransform:
   m_GameObject: {fileID: 1629590717}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1757092831}
@@ -86591,8 +86608,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -96655,10 +96672,10 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: c2ec0231b58b54e4ea32ea377a77c704, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 0.5
   m_Pitch: 1
-  Loop: 0
+  Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0

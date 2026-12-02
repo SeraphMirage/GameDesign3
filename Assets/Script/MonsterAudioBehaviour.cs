@@ -3,6 +3,7 @@ using UnityEngine;
 public class MonsterAudioBehaviour : MonoBehaviour
 {
     public AudioSource jawSnapSound;
+    public AudioSource swipeSound;
 
     public void PlayJawSnap()
     {
@@ -11,4 +12,13 @@ public class MonsterAudioBehaviour : MonoBehaviour
             jawSnapSound.Play();
         }
     }
+
+    public void PlaySwipeSound()
+    {
+        if (swipeSound != null)
+        {
+            swipeSound.Play();
+        }
+    }
+
 }
