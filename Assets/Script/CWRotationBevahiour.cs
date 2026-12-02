@@ -1,11 +1,10 @@
-
 using UnityEngine;
 using System.Collections;
 
 public class CWRotationBevahiour : MonoBehaviour
 {
     [Header("Repair ID")]
-    public string repairId;
+    public string repairId = "LeakyPipe";
 
     [Header("Rotation Settings")]
     public float rotationAngle = 90f;
@@ -18,19 +17,16 @@ public class CWRotationBevahiour : MonoBehaviour
 
     private bool isRotating = false;
     private bool isClosed = false;
-
     private Quaternion closedRotation;
 
     void Start()
     {
-        // Calculate the final rotation.
         closedRotation = transform.localRotation *
             Quaternion.AngleAxis(
                 -rotationAngle,
                 rotationAxis.normalized
             );
 
-        // Restore saved condition.
         isClosed = ShipRepairState.IsFixed(repairId);
 
         if (isClosed)
@@ -51,20 +47,15 @@ public class CWRotationBevahiour : MonoBehaviour
     {
         isRotating = true;
 
-        // Play the valve sound.
         if (valveSound != null)
         {
             valveSound.Play();
         }
 
-        // Wait before rotating.
         yield return new WaitForSeconds(rotationDelay);
 
-        Quaternion startRotation =
-            transform.localRotation;
-
-        Quaternion endRotation =
-            closedRotation;
+        Quaternion startRotation = transform.localRotation;
+        Quaternion endRotation = closedRotation;
 
         float elapsed = 0f;
 
@@ -90,15 +81,8 @@ public class CWRotationBevahiour : MonoBehaviour
         isRotating = false;
         isClosed = true;
 
-        // Register the completed repair.
         ShipRepairState.SetFixed(repairId, true);
 
-        transform.localRotation = endRotation;
-
-        isRotating = false;
-        isClosed = true;
-
-        // Remember this repair.
-        ShipRepairState.SetFixed(repairId, true);
+        Debug.Log("Repair fixed: " + repairId);
     }
 }

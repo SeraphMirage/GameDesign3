@@ -1,31 +1,17 @@
-
 using UnityEngine;
 using System.Collections;
 
 public class WireRepairBehaviour : MonoBehaviour
 {
     [Header("Repair ID")]
-    public string repairId;
+    public string repairId = "RedWire";
 
     [Header("Repair Settings")]
     public Transform repairedPosition;
     public float repairSpeed = 3f;
 
-    [Header("Audio")]
-    public AudioSource wireConnectionSound;
-
     private bool isRepaired = false;
     private bool isRepairing = false;
-
-    private Vector3 brokenPosition;
-    private Quaternion brokenRotation;
-
-    void Awake()
-    {
-        // Save the original disconnected position.
-        brokenPosition = transform.position;
-        brokenRotation = transform.rotation;
-    }
 
     void Start()
     {
@@ -42,9 +28,7 @@ public class WireRepairBehaviour : MonoBehaviour
 
     public void RepairWire()
     {
-        if (isRepaired ||
-            isRepairing ||
-            repairedPosition == null)
+        if (isRepaired || isRepairing || repairedPosition == null)
             return;
 
         StartCoroutine(RepairRoutine());
@@ -84,20 +68,15 @@ public class WireRepairBehaviour : MonoBehaviour
         }
 
         transform.SetPositionAndRotation(
-     targetPosition,
-     targetRotation
- );
-
-        // Play the connection sound.
-        if (wireConnectionSound != null)
-        {
-            wireConnectionSound.Play();
-        }
+            targetPosition,
+            targetRotation
+        );
 
         isRepaired = true;
         isRepairing = false;
 
         ShipRepairState.SetFixed(repairId, true);
-    }
 
+        Debug.Log("Repair fixed: " + repairId);
+    }
 }

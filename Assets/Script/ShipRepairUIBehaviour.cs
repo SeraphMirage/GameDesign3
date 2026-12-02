@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -13,11 +14,11 @@ public class ShipRepairUIBehaviour : MonoBehaviour
     public Button topDeckButton;
     public Button bottomDeckButton;
 
-    [Header("Top Deck Repairs")]
+    [Header("Top Deck Repair Names (Optional)")]
     public string[] topDeckRepairIds;
     public string[] topDeckRepairNames;
 
-    [Header("Bottom Deck Repairs")]
+    [Header("Bottom Deck Repair Names (Optional)")]
     public string[] bottomDeckRepairIds;
     public string[] bottomDeckRepairNames;
 
@@ -43,7 +44,7 @@ public class ShipRepairUIBehaviour : MonoBehaviour
     }
 
     // ------------------------------------
-    // SETUP BUTTON HOVER
+    // BUTTON HOVER SETUP
     // ------------------------------------
 
     void SetupHoverButtons()
@@ -70,7 +71,7 @@ public class ShipRepairUIBehaviour : MonoBehaviour
     }
 
     // ------------------------------------
-    // MOUSE ENTER / EXIT
+    // HOVER EVENTS
     // ------------------------------------
 
     public void SetHoveredDeck(string deck)
@@ -89,7 +90,72 @@ public class ShipRepairUIBehaviour : MonoBehaviour
     }
 
     // ------------------------------------
-    // MAIN STATUS DISPLAY
+    // GET REGISTERED REPAIRS
+    // ------------------------------------
+
+    string[] GetRequiredRepairs(string deck)
+    {
+        DeckStatusManager manager =
+            DeckStatusManager.Instance;
+
+        if (manager == null)
+            return null;
+
+        if (deck == "Top Deck")
+            return manager.topDeckRepairIds;
+
+        if (deck == "Bottom Deck" ||
+            deck == "LabDeck2")
+            return manager.bottomDeckRepairIds;
+
+        return null;
+    }
+
+    // ------------------------------------
+    // COUNT UNIQUE REPAIRS
+    // ------------------------------------
+
+    List<string> GetUniqueRepairs(string deck)
+    {
+        List<string> result =
+            new List<string>();
+
+        string[] repairIds =
+            GetRequiredRepairs(deck);
+
+        if (repairIds == null)
+            return result;
+
+        HashSet<string> usedIds =
+            new HashSet<string>();
+
+        foreach (string id in repairIds)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                continue;
+
+            if (usedIds.Add(id))
+                result.Add(id);
+        }
+
+        return result;
+    }
+
+    int CountBroken(string deck)
+    {
+        int broken = 0;
+
+        foreach (string id in GetUniqueRepairs(deck))
+        {
+            if (!ShipRepairState.IsFixed(id))
+                broken++;
+        }
+
+        return broken;
+    }
+
+    // ------------------------------------
+    // UPDATE DISPLAY
     // ------------------------------------
 
     public void UpdateShipStatus()
@@ -97,23 +163,26 @@ public class ShipRepairUIBehaviour : MonoBehaviour
         if (deckStatusText == null)
             return;
 
+        deckStatusText.richText = true;
+
+        if (DeckStatusManager.Instance == null)
+        {
+            deckStatusText.text =
+                "<color=yellow>" +
+                "SHIP STATUS UNAVAILABLE\n" +
+                "DeckStatusManager missing." +
+                "</color>";
+
+            return;
+        }
+
         if (hoveredDeck == "Top Deck")
         {
-            ShowDeckDetails(
-                "TOP DECK",
-                "Top Deck",
-                topDeckRepairIds,
-                topDeckRepairNames
-            );
+            ShowDeckDetails("Top Deck");
         }
         else if (hoveredDeck == "Bottom Deck")
         {
-            ShowDeckDetails(
-                "BOTTOM DECK",
-                "Bottom Deck",
-                bottomDeckRepairIds,
-                bottomDeckRepairNames
-            );
+            ShowDeckDetails("Bottom Deck");
         }
         else
         {
@@ -122,158 +191,193 @@ public class ShipRepairUIBehaviour : MonoBehaviour
     }
 
     // ------------------------------------
-    // DECK REPAIR DETAILS
-    // ------------------------------------
-
-    void ShowDeckDetails(
-        string title,
-        string deckName,
-        string[] repairIds,
-        string[] repairNames)
-    {
-        int brokenCount =
-            ShipRepairState.CountBroken(repairIds);
-
-        string result =
-            "<b>" + title + "</b>\n\n";
-
-        if (brokenCount == 0)
-        {
-            result +=
-                "<color=green>ALL SYSTEMS " +
-                "OPERATIONAL</color>\n";
-        }
-        else
-        {
-            result +=
-                "<color=red>WARNING: " +
-                brokenCount +
-                " SYSTEMS BROKEN</color>\n\n";
-
-            for (int i = 0;
-                 i < repairIds.Length;
-                 i++)
-            {
-                string id = repairIds[i];
-
-                if (string.IsNullOrEmpty(id))
-                    continue;
-
-                if (!ShipRepairState.IsFixed(id))
-                {
-                    string repairName =
-                        GetRepairName(
-                            id,
-                            repairNames,
-                            i
-                        );
-
-                    result +=
-                        "<color=yellow>• </color>" +
-                        repairName + "\n";
-                }
-            }
-        }
-
-        result += "\n" +
-            GetMonsterStatus(deckName);
-
-        deckStatusText.text = result;
-    }
-
-    // ------------------------------------
-    // REPAIR NAMES
-    // ------------------------------------
-
-    string GetRepairName(
-        string repairId,
-        string[] names,
-        int index)
-    {
-        if (names != null &&
-            index < names.Length &&
-            !string.IsNullOrEmpty(names[index]))
-        {
-            return names[index];
-        }
-
-        // If no display name is assigned,
-        // show a readable version of the ID.
-        return repairId.Replace("_", " ");
-    }
-
-    // ------------------------------------
-    // DEFAULT OVERVIEW
+    // SHIP OVERVIEW
     // ------------------------------------
 
     void ShowOverview()
     {
         int topBroken =
-            ShipRepairState.CountBroken(
-                topDeckRepairIds
-            );
+            CountBroken("Top Deck");
 
         int bottomBroken =
-            ShipRepairState.CountBroken(
-                bottomDeckRepairIds
-            );
+            CountBroken("Bottom Deck");
 
-        string result =
+        deckStatusText.text =
             "<b>SHIP SYSTEM STATUS</b>\n\n" +
             "<b>TOP DECK</b>\n" +
-            GetShortStatus(topBroken) +
+            GetShortStatus("Top Deck", topBroken) +
             "\n\n" +
             "<b>BOTTOM DECK</b>\n" +
-            GetShortStatus(bottomBroken) +
+            GetShortStatus("Bottom Deck", bottomBroken) +
             "\n\n" +
-            "<color=yellow>Hover over a deck " +
-            "to view repairs.</color>";
+            "<color=yellow>" +
+            "Hover over a deck to view repairs." +
+            "</color>";
+    }
+
+    // ------------------------------------
+    // SHORT STATUS MESSAGE
+    // ------------------------------------
+
+    string GetShortStatus(string deck, int broken)
+    {
+        int total =
+            GetUniqueRepairs(deck).Count;
+
+        if (total == 0)
+        {
+            return
+                "<color=yellow>" +
+                "NO REPAIRS REGISTERED" +
+                "</color>";
+        }
+
+        if (broken == 0)
+        {
+            return
+                "<color=green>" +
+                "ALL SYSTEMS OPERATIONAL" +
+                "</color>";
+        }
+
+        string word =
+            broken == 1 ? "SYSTEM" : "SYSTEMS";
+
+        return
+            "<color=red>" +
+            broken + " " + word +
+            " BROKEN</color>";
+    }
+
+    // ------------------------------------
+    // HOVERED DECK DETAILS
+    // ------------------------------------
+
+    void ShowDeckDetails(string deck)
+    {
+        List<string> ids =
+            GetUniqueRepairs(deck);
+
+        int broken =
+            CountBroken(deck);
+
+        int fixedCount =
+            ids.Count - broken;
+
+        string result =
+            "<b>" + deck.ToUpper() + "</b>\n\n";
+
+        result +=
+            "REPAIRED: " +
+            fixedCount +
+            " / " +
+            ids.Count +
+            "\n\n";
+
+        if (ids.Count == 0)
+        {
+            result +=
+                "<color=yellow>" +
+                "NO REPAIRS REGISTERED" +
+                "</color>\n";
+        }
+        else if (broken == 0)
+        {
+            result +=
+                "<color=green>" +
+                "ALL SYSTEMS OPERATIONAL" +
+                "</color>\n";
+        }
+        else
+        {
+            result +=
+                "<color=red>WARNING: " +
+                broken +
+                " SYSTEMS BROKEN</color>\n\n";
+
+            foreach (string id in ids)
+            {
+                if (ShipRepairState.IsFixed(id))
+                    continue;
+
+                string repairName =
+                    GetRepairName(deck, id);
+
+                result +=
+                    "<color=yellow>• </color>" +
+                    repairName +
+                    "\n";
+            }
+        }
+
+        result +=
+            "\n" +
+            GetMonsterStatus(deck);
 
         deckStatusText.text = result;
     }
 
     // ------------------------------------
-    // SHORT STATUS
+    // OPTIONAL REPAIR NAMES
     // ------------------------------------
 
-    string GetShortStatus(int broken)
+    string GetRepairName(string deck, string id)
     {
-        if (broken == 0)
+        string[] ids =
+            deck == "Top Deck"
+            ? topDeckRepairIds
+            : bottomDeckRepairIds;
+
+        string[] names =
+            deck == "Top Deck"
+            ? topDeckRepairNames
+            : bottomDeckRepairNames;
+
+        if (ids != null && names != null)
         {
-            return
-                "<color=green>WORKING</color>";
+            for (int i = 0; i < ids.Length; i++)
+            {
+                if (ids[i] == id &&
+                    i < names.Length &&
+                    !string.IsNullOrWhiteSpace(names[i]))
+                {
+                    return names[i];
+                }
+            }
         }
 
-        return
-            "<color=red>" +
-            broken +
-            " SYSTEMS BROKEN</color>";
+        return id.Replace("_", " ");
     }
 
     // ------------------------------------
     // MONSTER WARNING
     // ------------------------------------
 
-    string GetMonsterStatus(string deckName)
+    string GetMonsterStatus(string deck)
     {
-        if (DeckStatusManager.Instance == null)
+        DeckStatusManager manager =
+            DeckStatusManager.Instance;
+
+        if (manager == null)
         {
             return
-                "<color=yellow>MONSTER LOCATION " +
-                "UNKNOWN</color>";
+                "<color=yellow>" +
+                "MONSTER LOCATION UNKNOWN" +
+                "</color>";
         }
 
-        if (DeckStatusManager.Instance
-            .IsMonsterOnDeck(deckName))
+        if (manager.IsMonsterOnDeck(deck))
         {
             return
-                "<color=red>WARNING: " +
-                "MONSTER DETECTED</color>";
+                "<color=red>" +
+                "WARNING: MONSTER DETECTED" +
+                "</color>";
         }
 
         return
-            "<color=green>NO MONSTER " +
-            "DETECTED</color>";
+            "<color=green>" +
+            "NO MONSTER DETECTED" +
+            "</color>";
     }
 }
 

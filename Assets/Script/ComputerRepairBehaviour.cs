@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -7,7 +6,7 @@ using System.Collections;
 public class ComputerRepairBehaviour : MonoBehaviour
 {
     [Header("Repair ID")]
-    public string repairId;
+    public string repairId = "Bottom Deck Computer";
 
     [Header("Screen Text")]
     public TMP_Text computerScreenText;
@@ -27,7 +26,6 @@ public class ComputerRepairBehaviour : MonoBehaviour
 
     void Start()
     {
-        // Check whether computer was repaired before.
         isRepaired = ShipRepairState.IsFixed(repairId);
 
         if (isRepaired)
@@ -44,6 +42,7 @@ public class ComputerRepairBehaviour : MonoBehaviour
     {
         repairStep = 0;
         isRebooting = false;
+        isRepaired = false;
 
         computerScreenText.text =
             "RESEARCH TERMINAL 04\n" +
@@ -64,9 +63,7 @@ public class ComputerRepairBehaviour : MonoBehaviour
 
     public void RunDiagnostics()
     {
-        if (repairStep != 0 ||
-            isRebooting ||
-            isRepaired)
+        if (repairStep != 0 || isRebooting || isRepaired)
             return;
 
         repairStep = 1;
@@ -86,9 +83,7 @@ public class ComputerRepairBehaviour : MonoBehaviour
 
     public void RestartCore()
     {
-        if (repairStep != 1 ||
-            isRebooting ||
-            isRepaired)
+        if (repairStep != 1 || isRebooting || isRepaired)
             return;
 
         repairStep = 2;
@@ -106,9 +101,7 @@ public class ComputerRepairBehaviour : MonoBehaviour
 
     public void RestoreDatabase()
     {
-        if (repairStep != 2 ||
-            isRebooting ||
-            isRepaired)
+        if (repairStep != 2 || isRebooting || isRepaired)
             return;
 
         repairStep = 3;
@@ -148,10 +141,11 @@ public class ComputerRepairBehaviour : MonoBehaviour
         isRebooting = false;
         isRepaired = true;
 
-        // Save the completed repair.
         ShipRepairState.SetFixed(repairId, true);
 
         ShowRepairedComputer();
+
+        Debug.Log("Repair fixed: " + repairId);
     }
 
     void ShowRepairedComputer()

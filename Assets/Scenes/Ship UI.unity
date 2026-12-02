@@ -783,6 +783,16 @@ MonoBehaviour:
   monsterDeck: Bottom Deck
   deckChangeInterval: 25
   deckChangePending: 0
+  topDeckRepairIds:
+  - RedWire
+  - BlackWire
+  - GreenWire
+  - Fuel Tank
+  bottomDeckRepairIds:
+  - PowerButton
+  - Bottom Deck Computer
+  - Bottom_Temperature_01
+  - LeakingPipe
 --- !u!4 &1195052184
 Transform:
   m_ObjectHideFlags: 0
@@ -992,7 +1002,13 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Test
+  m_text: 'Ship System Status
+
+
+    Top Deck
+
+
+    Bottom Deck
 
 '
   m_isRightToLeft: 0
@@ -1292,17 +1308,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipRepairUIBehaviour
   deckStatusText: {fileID: 1404538539}
-  topDeckButton: {fileID: 0}
-  bottomDeckButton: {fileID: 0}
+  topDeckButton: {fileID: 995129797}
+  bottomDeckButton: {fileID: 796543626}
   topDeckRepairIds:
   - Red Wire
   - Black Wire
   - Green Wire
+  - Fuel Tank
   topDeckRepairNames: []
   bottomDeckRepairIds:
-  - Bottom Temperture
-  - Valve
-  - Computer
+  - PowerButton
+  - LeakingPipe
+  - Bottom_Temperature_01
+  - Bottom Deck Computer
   bottomDeckRepairNames: []
 --- !u!1 &2060322539
 GameObject:

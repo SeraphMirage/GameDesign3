@@ -13,6 +13,24 @@ public class DeckStatusManager : MonoBehaviour
     [Header("Deck Change Status")]
     public bool deckChangePending = false;
 
+    [Header("Top Deck Required Repairs")]
+    public string[] topDeckRepairIds =
+    {
+        "RedWire",
+        "BlackWire",
+        "GreenWire",
+        "Fuel Tank"
+    };
+
+    [Header("Bottom Deck Required Repairs")]
+    public string[] bottomDeckRepairIds =
+    {
+        "PowerButton",
+        "Bottom Deck Computer",
+        "Bottom_Temperature_01",
+        "LeakingPipe"
+    };
+
     private float timer;
 
     private Dictionary<string, bool> deckStatus =
@@ -24,18 +42,12 @@ public class DeckStatusManager : MonoBehaviour
         "Bottom Deck"
     };
 
-    // Remember previous spawn locations.
     private Dictionary<string, int> lastSpawnIndices =
         new Dictionary<string, int>();
 
-    // Track monster instances in loaded scenes.
     private Dictionary<string, MonsterBehaviour>
         loadedMonsters =
         new Dictionary<string, MonsterBehaviour>();
-
-    // ------------------------------------
-    // AWAKE
-    // ------------------------------------
 
     void Awake()
     {
@@ -53,10 +65,6 @@ public class DeckStatusManager : MonoBehaviour
         deckStatus["Bottom Deck"] = true;
     }
 
-    // ------------------------------------
-    // START
-    // ------------------------------------
-
     void Start()
     {
         Debug.Log(
@@ -64,18 +72,10 @@ public class DeckStatusManager : MonoBehaviour
         );
     }
 
-    // ------------------------------------
-    // UPDATE
-    // ------------------------------------
-
     void Update()
     {
-        // Don't restart the countdown while
-        // a deck change is already pending.
         if (deckChangePending)
         {
-            // If the monster's deck scene is
-            // not loaded, switch offscreen.
             if (!HasLoadedMonsterOnCurrentDeck())
             {
                 CompleteDeckChange();
@@ -135,7 +135,7 @@ public class DeckStatusManager : MonoBehaviour
     }
 
     // ------------------------------------
-    // REQUEST DECK CHANGE
+    // MONSTER DECK CHANGING
     // ------------------------------------
 
     public void RequestDeckChange()
@@ -150,9 +150,6 @@ public class DeckStatusManager : MonoBehaviour
             "Monster will finish its activity."
         );
 
-        // If the monster is on an unloaded
-        // deck, there's no visible patrol
-        // or chase to interrupt.
         if (!HasLoadedMonsterOnCurrentDeck())
         {
             CompleteDeckChange();
@@ -163,10 +160,6 @@ public class DeckStatusManager : MonoBehaviour
     {
         return deckChangePending;
     }
-
-    // ------------------------------------
-    // COMPLETE DECK CHANGE
-    // ------------------------------------
 
     public void CompleteDeckChange()
     {
@@ -206,15 +199,10 @@ public class DeckStatusManager : MonoBehaviour
         );
     }
 
-    // Keep compatibility with other scripts.
     public void MoveMonsterToAnotherDeck()
     {
         RequestDeckChange();
     }
-
-    // ------------------------------------
-    // MONSTER LOCATION
-    // ------------------------------------
 
     public bool IsMonsterOnDeck(string deckName)
     {
@@ -247,7 +235,6 @@ public class DeckStatusManager : MonoBehaviour
         int randomIndex =
             Random.Range(0, spawnCount);
 
-        // Avoid repeating the last spawn.
         if (spawnCount > 1 &&
             randomIndex == lastIndex)
         {
@@ -265,7 +252,7 @@ public class DeckStatusManager : MonoBehaviour
     }
 
     // ------------------------------------
-    // DECK STATUS
+    // ORIGINAL DECK STATUS
     // ------------------------------------
 
     public bool IsDeckWorking(string deckName)
@@ -281,5 +268,81 @@ public class DeckStatusManager : MonoBehaviour
         bool working)
     {
         deckStatus[deckName] = working;
+    }
+
+    // ------------------------------------
+    // REPAIR TRACKING
+    // ------------------------------------
+
+    private string[] GetRepairIds(string deckName)
+    {
+        if (deckName == "Top Deck")
+            return topDeckRepairIds;
+
+        if (deckName == "Bottom Deck" ||
+            deckName == "LabDeck2")
+            return bottomDeckRepairIds;
+
+        return null;
+    }
+
+    public int GetTotalRepairCount(string deckName)
+    {
+        string[] ids = GetRepairIds(deckName);
+
+        if (ids == null)
+            return 0;
+
+        HashSet<string> uniqueIds =
+            new HashSet<string>();
+
+        foreach (string id in ids)
+        {
+            if (!string.IsNullOrWhiteSpace(id))
+                uniqueIds.Add(id);
+        }
+
+        return uniqueIds.Count;
+    }
+
+    public int GetBrokenRepairCount(string deckName)
+    {
+        string[] ids = GetRepairIds(deckName);
+
+        if (ids == null)
+            return 0;
+
+        HashSet<string> uniqueIds =
+            new HashSet<string>();
+
+        foreach (string id in ids)
+        {
+            if (!string.IsNullOrWhiteSpace(id))
+                uniqueIds.Add(id);
+        }
+
+        int broken = 0;
+
+        foreach (string id in uniqueIds)
+        {
+            if (!ShipRepairState.IsFixed(id))
+            {
+                broken++;
+            }
+        }
+
+        return broken;
+    }
+
+    public int GetFixedRepairCount(string deckName)
+    {
+        return GetTotalRepairCount(deckName) -
+               GetBrokenRepairCount(deckName);
+    }
+
+    public bool AreAllRepairsFixed(string deckName)
+    {
+        return GetTotalRepairCount(deckName) > 0 &&
+               GetBrokenRepairCount(deckName) == 0;
     }
 }
