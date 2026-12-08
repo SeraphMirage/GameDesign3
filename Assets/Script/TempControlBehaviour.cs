@@ -18,18 +18,15 @@ public class TempControlBehaviour : MonoBehaviour
     private bool isRepairing = false;
     private bool isRepaired = false;
 
-    // ------------------------------------
-    // START
-    // ------------------------------------
-
     void Start()
     {
         UpdateDisplay();
     }
 
-    // ------------------------------------
-    // CHECK REPAIR STATUS
-    // ------------------------------------
+    private void Awake()
+    {
+        Debug.Log("TempControlBehaviour is active on: " + gameObject.name);
+    }
 
     public bool IsRepairing()
     {
@@ -40,10 +37,6 @@ public class TempControlBehaviour : MonoBehaviour
     {
         return isRepaired;
     }
-
-    // ------------------------------------
-    // REPAIR SYSTEM
-    // ------------------------------------
 
     public void RepairSystem()
     {
@@ -72,10 +65,6 @@ public class TempControlBehaviour : MonoBehaviour
         UpdateDisplay();
     }
 
-    // ------------------------------------
-    // RESTORE PREVIOUS REPAIR
-    // ------------------------------------
-
     public void RestoreSavedRepair()
     {
         StopAllCoroutines();
@@ -86,9 +75,6 @@ public class TempControlBehaviour : MonoBehaviour
         UpdateDisplay();
     }
 
-    // ------------------------------------
-    // MONSTER SABOTAGE
-    // ------------------------------------
 
     public void BreakSystem()
     {
@@ -108,10 +94,6 @@ public class TempControlBehaviour : MonoBehaviour
             "Temperature system broken by monster!"
         );
     }
-
-    // ------------------------------------
-    // UPDATE DISPLAY
-    // ------------------------------------
 
     void UpdateDisplay()
     {
