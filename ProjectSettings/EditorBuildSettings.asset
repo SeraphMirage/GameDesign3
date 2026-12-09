@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: bbb9f23773e1e0a49bc672b6550c47ab
+  - enabled: 1
     path: Assets/Scenes/LabDeck2.unity
     guid: 229cd7ed5c4ee354d9d155dcce774096
   - enabled: 1
